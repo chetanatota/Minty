@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minty - Personal Finance Tracker</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Design System */
+        :root {
+            --color-white: rgba(255, 255, 255, 1);
+            --color-black: rgba(0, 0, 0, 1);
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-gray-400: rgba(119, 124, 124, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-brown-600: rgba(94, 82, 64, 1);
+            --color-charcoal-700: rgba(31, 33, 33, 1);
+            --color-charcoal-800: rgba(38, 40, 40, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-teal-300: rgba(50, 184, 198, 1);
+            --color-teal-400: rgba(45, 166, 178, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-teal-700: rgba(26, 104, 115, 1);
+            --color-teal-800: rgba(41, 150, 161, 1);
+            --color-red-400: rgba(255, 84, 89, 1);
+            --color-red-500: rgba(192, 21, 47, 1);
+            --color-orange-400: rgba(230, 129, 97, 1);
+            --color-orange-500: rgba(168, 75, 47, 1);
+            --color-brown-600-rgb: 94, 82, 64;
+            --color-teal-500-rgb: 33, 128, 141;
+            --color-slate-900-rgb: 19, 52, 59;
+            --color-slate-500-rgb: 98, 108, 113;
+            --color-red-500-rgb: 192, 21, 47;
+            --color-red-400-rgb: 255, 84, 89;
+            --color-orange-500-rgb: 168, 75, 47;
+            --color-orange-400-rgb: 230, 129, 97;
+            --color-bg-1: rgba(59, 130, 246, 0.08);
+            --color-bg-2: rgba(245, 158, 11, 0.08);
+            --color-bg-3: rgba(34, 197, 94, 0.08);
+            --color-bg-4: rgba(239, 68, 68, 0.08);
+            --color-bg-5: rgba(147, 51, 234, 0.08);
+            --color-bg-6: rgba(249, 115, 22, 0.08);
+            --color-bg-7: rgba(236, 72, 153, 0.08);
+            --color-bg-8: rgba(6, 182, 212, 0.08);
+            --color-background: var(--color-cream-50);
+            --color-surface: var(--color-cream-100);
+            --color-text: var(--color-slate-900);
+            --color-text-secondary: var(--color-slate-500);
+            --color-primary: var(--color-teal-500);
+            --color-primary-hover: var(--color-teal-600);
+            --color-primary-active: var(--color-teal-700);
+            --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+            --color-secondary-hover: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-secondary-active: rgba(var(--color-brown-600-rgb), 0.25);
+            --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-btn-primary-text: var(--color-cream-50);
+            --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+            --color-card-border-inner: rgba(var(--color-brown-600-rgb), 0.12);
+            --color-error: var(--color-red-500);
+            --color-success: var(--color-teal-500);
+            --color-warning: var(--color-orange-500);
+            --color-info: var(--color-slate-500);
+            --color-focus-ring: rgba(var(--color-teal-500-rgb), 0.4);
+            --color-select-caret: rgba(var(--color-slate-900-rgb), 0.8);
+            --focus-ring: 0 0 0 3px var(--color-focus-ring);
+            --focus-outline: 2px solid var(--color-primary);
+            --status-bg-opacity: 0.15;
+            --status-border-opacity: 0.25;
+            --select-caret-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23134252' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            --select-caret-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            --color-success-rgb: 33, 128, 141;
+            --color-error-rgb: 192, 21, 47;
+            --color-warning-rgb: 168, 75, 47;
+            --color-info-rgb: 98, 108, 113;
+            --font-family-base: "FKGroteskNeue", "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-family-mono: "Berkeley Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            --font-size-xs: 11px;
+            --font-size-sm: 12px;
+            --font-size-base: 14px;
+            --font-size-md: 14px;
+            --font-size-lg: 16px;
+            --font-size-xl: 18px;
+            --font-size-2xl: 20px;
+            --font-size-3xl: 24px;
+            --font-size-4xl: 30px;
+            --font-weight-normal: 400;
+            --font-weight-medium: 500;
+            --font-weight-semibold: 550;
+            --font-weight-bold: 600;
+            --line-height-tight: 1.2;
+            --line-height-normal: 1.5;
+            --letter-spacing-tight: -0.01em;
+            --space-0: 0;
+            --space-1: 1px;
+            --space-2: 2px;
+            --space-4: 4px;
+            --space-6: 6px;
+            --space-8: 8px;
+            --space-10: 10px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-20: 20px;
+            --space-24: 24px;
+            --space-32: 32px;
+            --radius-sm: 6px;
+            --radius-base: 8px;
+            --radius-md: 10px;
+            --radius-lg: 12px;
+            --radius-full: 9999px;
+            --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.02);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+            --shadow-inset-sm: inset 0 1px 0 rgba(255, 255, 255, 0.15), inset 0 -1px 0 rgba(0, 0, 0, 0.03);
+            --duration-fast: 150ms;
+            --duration-normal: 250ms;
+            --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+            --container-sm: 640px;
+            --container-md: 768px;
+            --container-lg: 1024px;
+            --container-xl: 1280px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-gray-400-rgb: 119, 124, 124;
+                --color-teal-300-rgb: 50, 184, 198;
+                --color-gray-300-rgb: 167, 169, 169;
+                --color-gray-200-rgb: 245, 245, 245;
+                --color-bg-1: rgba(29, 78, 216, 0.15);
+                --color-bg-2: rgba(180, 83, 9, 0.15);
+                --color-bg-3: rgba(21, 128, 61, 0.15);
+                --color-bg-4: rgba(185, 28, 28, 0.15);
+                --color-bg-5: rgba(107, 33, 168, 0.15);
+                --color-bg-6: rgba(194, 65, 12, 0.15);
+                --color-bg-7: rgba(190, 24, 93, 0.15);
+                --color-bg-8: rgba(8, 145, 178, 0.15);
+                --color-background: var(--color-charcoal-700);
+                --color-surface: var(--color-charcoal-800);
+                --color-text: var(--color-gray-200);
+                --color-text-secondary: rgba(var(--color-gray-300-rgb), 0.7);
+                --color-primary: var(--color-teal-300);
+                --color-primary-hover: var(--color-teal-400);
+                --color-primary-active: var(--color-teal-800);
+                --color-secondary: rgba(var(--color-gray-400-rgb), 0.15);
+                --color-secondary-hover: rgba(var(--color-gray-400-rgb), 0.25);
+                --color-secondary-active: rgba(var(--color-gray-400-rgb), 0.3);
+                --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+                --color-error: var(--color-red-400);
+                --color-success: var(--color-teal-300);
+                --color-warning: var(--color-orange-400);
+                --color-info: var(--color-gray-300);
+                --color-focus-ring: rgba(var(--color-teal-300-rgb), 0.4);
+                --color-btn-primary-text: var(--color-slate-900);
+                --color-card-border: rgba(var(--color-gray-400-rgb), 0.2);
+                --color-card-border-inner: rgba(var(--color-gray-400-rgb), 0.15);
+                --shadow-inset-sm: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+                --button-border-secondary: rgba(var(--color-gray-400-rgb), 0.2);
+                --color-border-secondary: rgba(var(--color-gray-400-rgb), 0.2);
+                --color-select-caret: rgba(var(--color-gray-200-rgb), 0.8);
+                --color-success-rgb: var(--color-teal-300-rgb);
+                --color-error-rgb: var(--color-red-400-rgb);
+                --color-warning-rgb: var(--color-orange-400-rgb);
+                --color-info-rgb: var(--color-gray-300-rgb);
+            }
+        }
+
+        @font-face {
+            font-family: 'FKGroteskNeue';
+            src: url('https://r2cdn.perplexity.ai/fonts/FKGroteskNeue.woff2') format('woff2');
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: var(--font-size-base);
+            font-family: var(--font-family-base);
+            line-height: var(--line-height-normal);
+            color: var(--color-text);
+            background-color: var(--color-background);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            margin: 0;
+            font-weight: var(--font-weight-semibold);
+            line-height: var(--line-height-tight);
+            color: var(--color-text);
+            letter-spacing: var(--letter-spacing-tight);
+        }
+
+        h1 { font-size: var(--font-size-4xl); }
+        h2 { font-size: var(--font-size-3xl); }
+        h3 { font-size: var(--font-size-2xl); }
+        h4 { font-size: var(--font-size-xl); }
+        h5 { font-size: var(--font-size-lg); }
+        h6 { font-size: var(--font-size-md); }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-8) var(--space-16);
+            border-radius: var(--radius-base);
+            font-size: var(--font-size-base);
+            font-weight: 500;
+            line-height: 1.5;
+            cursor: pointer;
+            transition: all var(--duration-normal) var(--ease-standard);
+            border: none;
+            text-decoration: none;
+        }
+
+        .btn:focus-visible {
+            outline: none;
+            box-shadow: var(--focus-ring);
+        }
+
+        .btn--primary {
+            background: var(--color-primary);
+            color: var(--color-btn-primary-text);
+        }
+
+        .btn--primary:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .btn--secondary {
+            background: var(--color-secondary);
+            color: var(--color-text);
+        }
+
+        .btn--secondary:hover {
+            background: var(--color-secondary-hover);
+        }
+
+        .btn--danger {
+            background: var(--color-error);
+            color: var(--color-white);
+        }
+
+        .btn--danger:hover {
+            opacity: 0.9;
+        }
+
+        .btn--sm {
+            padding: var(--space-4) var(--space-12);
+            font-size: var(--font-size-sm);
+            border-radius: var(--radius-sm);
+        }
+
+        .form-control {
+            display: block;
+            width: 100%;
+            padding: var(--space-8) var(--space-12);
+            font-size: var(--font-size-md);
+            line-height: 1.5;
+            color: var(--color-text);
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            transition: border-color var(--duration-fast) var(--ease-standard);
+        }
+
+        .form-control:focus {
+            border-color: var(--color-primary);
+            outline: var(--focus-outline);
+        }
+
+        select.form-control {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: var(--select-caret-light);
+            background-repeat: no-repeat;
+            background-position: right var(--space-12) center;
+            background-size: 16px;
+            padding-right: var(--space-32);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            select.form-control {
+                background-image: var(--select-caret-dark);
+            }
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: var(--space-8);
+            font-weight: var(--font-weight-medium);
+            font-size: var(--font-size-sm);
+        }
+
+        .form-group {
+            margin-bottom: var(--space-16);
+        }
+
+        .card {
+            background-color: var(--color-surface);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--color-card-border);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            transition: box-shadow var(--duration-normal) var(--ease-standard);
+        }
+
+        .card__body {
+            padding: var(--space-16);
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            padding: var(--space-6) var(--space-12);
+            border-radius: var(--radius-full);
+            font-weight: var(--font-weight-medium);
+            font-size: var(--font-size-sm);
+        }
+
+        .status--success {
+            background-color: rgba(var(--color-success-rgb), 0.15);
+            color: var(--color-success);
+            border: 1px solid rgba(var(--color-success-rgb), 0.25);
+        }
+
+        .status--error {
+            background-color: rgba(var(--color-error-rgb), 0.15);
+            color: var(--color-error);
+            border: 1px solid rgba(var(--color-error-rgb), 0.25);
+        }
+
+        .status--warning {
+            background-color: rgba(var(--color-warning-rgb), 0.15);
+            color: var(--color-warning);
+            border: 1px solid rgba(var(--color-warning-rgb), 0.25);
+        }
+
+        #app {
+            min-height: 100vh;
+        }
+
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-16);
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .auth-card h2 {
+            margin-bottom: var(--space-24);
+            text-align: center;
+        }
+
+        .auth-card .logo {
+            font-size: var(--font-size-4xl);
+            font-weight: var(--font-weight-bold);
+            color: var(--color-primary);
+            text-align: center;
+            margin-bottom: var(--space-8);
+        }
+
+        .app-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            background-color: var(--color-surface);
+            border-right: 1px solid var(--color-border);
+            padding: var(--space-24) 0;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            padding: 0 var(--space-24);
+            margin-bottom: var(--space-32);
+        }
+
+        .sidebar-header .logo {
+            font-size: var(--font-size-3xl);
+            font-weight: var(--font-weight-bold);
+            color: var(--color-primary);
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: var(--space-4);
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: var(--space-12) var(--space-24);
+            color: var(--color-text);
+            text-decoration: none;
+            transition: all var(--duration-fast) var(--ease-standard);
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background-color: var(--color-secondary);
+        }
+
+        .nav-link.active {
+            background-color: var(--color-secondary);
+            color: var(--color-primary);
+            font-weight: var(--font-weight-medium);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: var(--space-32);
+            overflow-y: auto;
+        }
+
+        .page-header {
+            margin-bottom: var(--space-32);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-16);
+            margin-bottom: var(--space-32);
+        }
+
+        .stat-card {
+            padding: var(--space-20);
+        }
+
+        .stat-card__label {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-8);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-card__value {
+            font-size: var(--font-size-4xl);
+            font-weight: var(--font-weight-bold);
+            margin-bottom: var(--space-4);
+        }
+
+        .stat-card__value.positive {
+            color: var(--color-success);
+        }
+
+        .stat-card__value.negative {
+            color: var(--color-error);
+        }
+
+        .alerts-section {
+            margin-bottom: var(--space-32);
+        }
+
+        .alert {
+            padding: var(--space-16);
+            border-radius: var(--radius-base);
+            margin-bottom: var(--space-12);
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+        }
+
+        .alert--warning {
+            background-color: rgba(var(--color-warning-rgb), 0.15);
+            border: 1px solid rgba(var(--color-warning-rgb), 0.25);
+            color: var(--color-warning);
+        }
+
+        .alert--error {
+            background-color: rgba(var(--color-error-rgb), 0.15);
+            border: 1px solid rgba(var(--color-error-rgb), 0.25);
+            color: var(--color-error);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            margin-bottom: var(--space-32);
+        }
+
+        .transactions-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .transactions-table th,
+        .transactions-table td {
+            padding: var(--space-12);
+            text-align: left;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .transactions-table th {
+            font-weight: var(--font-weight-medium);
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .transactions-table tbody tr:hover {
+            background-color: var(--color-secondary);
+        }
+
+        .transaction-type {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-6);
+        }
+
+        .type-badge {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .type-badge.income {
+            background-color: var(--color-success);
+        }
+
+        .type-badge.expense {
+            background-color: var(--color-error);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: var(--space-8);
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--color-text-secondary);
+            padding: var(--space-4);
+            border-radius: var(--radius-sm);
+            transition: all var(--duration-fast) var(--ease-standard);
+        }
+
+        .icon-btn:hover {
+            background-color: var(--color-secondary);
+            color: var(--color-text);
+        }
+
+        .filters-section {
+            margin-bottom: var(--space-24);
+            padding: var(--space-16);
+            background-color: var(--color-surface);
+            border-radius: var(--radius-base);
+            border: 1px solid var(--color-border);
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-16);
+            margin-bottom: var(--space-16);
+        }
+
+        .categories-grid {
+            display: grid;
+            gap: var(--space-12);
+        }
+
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-12);
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+        }
+
+        .category-name {
+            font-weight: var(--font-weight-medium);
+        }
+
+        .budgets-grid {
+            display: grid;
+            gap: var(--space-16);
+        }
+
+        .budget-item {
+            padding: var(--space-16);
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+        }
+
+        .budget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-12);
+        }
+
+        .budget-progress {
+            width: 100%;
+            height: 8px;
+            background-color: var(--color-secondary);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            margin-bottom: var(--space-8);
+        }
+
+        .budget-progress-bar {
+            height: 100%;
+            background-color: var(--color-success);
+            transition: width var(--duration-normal) var(--ease-standard);
+        }
+
+        .budget-progress-bar.warning {
+            background-color: var(--color-warning);
+        }
+
+        .budget-progress-bar.danger {
+            background-color: var(--color-error);
+        }
+
+        .budget-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--color-surface);
+            border-radius: var(--radius-lg);
+            padding: var(--space-24);
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-24);
+        }
+
+        .modal-header h3 {
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: var(--font-size-2xl);
+            cursor: pointer;
+            color: var(--color-text-secondary);
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: var(--color-text);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--space-32);
+            color: var(--color-text-secondary);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .message {
+            padding: var(--space-12);
+            border-radius: var(--radius-base);
+            margin-bottom: var(--space-16);
+        }
+
+        .message--success {
+            background-color: rgba(var(--color-success-rgb), 0.15);
+            color: var(--color-success);
+            border: 1px solid rgba(var(--color-success-rgb), 0.25);
+        }
+
+        .message--error {
+            background-color: rgba(var(--color-error-rgb), 0.15);
+            color: var(--color-error);
+            border: 1px solid rgba(var(--color-error-rgb), 0.25);
+        }
+
+        .button-group {
+            display: flex;
+            gap: var(--space-8);
+        }
+
+        @media (max-width: 768px) {
+            .app-layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--color-border);
+                padding: var(--space-16);
+            }
+
+            .nav-menu {
+                display: flex;
+                overflow-x: auto;
+            }
+
+            .nav-item {
+                margin-right: var(--space-8);
+                margin-bottom: 0;
+            }
+
+            .nav-link {
+                white-space: nowrap;
+            }
+
+            .main-content {
+                padding: var(--space-16);
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+    <script>
+        const API_BASE = "http://127.0.0.1:5000";
+        
+        const state = {
+            currentUser: null,
+            currentView: 'dashboard',
+            transactions: [],
+            categories: [],
+            budgets: [],
+            filters: {
+                category: '',
+                type: '',
+                dateFrom: '',
+                dateTo: ''
+            }
+        };
+
+        let chartInstance = null;
+
+        // ==================== API FUNCTIONS ====================
+        async function apiCall(endpoint, options = {}) {
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`, options);
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || 'API request failed');
+                }
+                return data;
+            } catch (error) {
+                console.error('API Error:', error);
+                showMessage(error.message, 'error');
+                throw error;
+            }
+        }
+
+        // ==================== AUTH FUNCTIONS ====================
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const data = await apiCall('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                if (data.user_id) {
+                    state.currentUser = { id: data.user_id, username: data.username };
+                    await loadAllData();
+                    state.currentView = 'dashboard';
+                    render();
+                }
+            } catch (error) {
+                showMessage('Invalid username or password', 'error');
+            }
+        }
+
+        async function handleSignup(e) {
+            e.preventDefault();
+            const username = document.getElementById('signup-username').value.trim();
+            const password = document.getElementById('signup-password').value;
+
+            try {
+                await apiCall('/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                showMessage('Account created successfully! Please login.', 'success');
+                showLogin();
+            } catch (error) {
+                showMessage(error.message || 'Signup failed', 'error');
+            }
+        }
+
+        function handleLogout() {
+            state.currentUser = null;
+            state.currentView = 'dashboard';
+            state.filters = { category: '', type: '', dateFrom: '', dateTo: '' };
+            render();
+        }
+
+        function showLogin() {
+            const authContainer = document.querySelector('.auth-container');
+            authContainer.innerHTML = `
+                <div class="card auth-card">
+                    <div class="card__body">
+                        <div class="logo">Minty</div>
+                        <h2>Welcome Back</h2>
+                        <div id="auth-message"></div>
+                        <form id="login-form">
+                            <div class="form-group">
+                                <label class="form-label" for="login-username">Username</label>
+                                <input type="text" id="login-username" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="login-password">Password</label>
+                                <input type="password" id="login-password" class="form-control" required>
+                            </div>
+                            <button type="submit" class="btn btn--primary" style="width: 100%; margin-bottom: var(--space-12);">Login</button>
+                        </form>
+                        <div style="text-align: center; color: var(--color-text-secondary); margin: var(--space-16) 0;">or</div>
+                        <button class="btn btn--secondary" style="width: 100%;" onclick="showSignup()">Create Account</button>
+                        <div style="margin-top: var(--space-16); padding: var(--space-12); background-color: var(--color-bg-1); border-radius: var(--radius-base); font-size: var(--font-size-sm);">
+                            <strong>Demo Account:</strong><br>
+                            Username: demo<br>
+                            Password: demo123
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('login-form').addEventListener('submit', handleLogin);
+        }
+
+        function showSignup() {
+            const authContainer = document.querySelector('.auth-container');
+            authContainer.innerHTML = `
+                <div class="card auth-card">
+                    <div class="card__body">
+                        <div class="logo">Minty</div>
+                        <h2>Create Account</h2>
+                        <div id="auth-message"></div>
+                        <form id="signup-form">
+                            <div class="form-group">
+                                <label class="form-label" for="signup-username">Username</label>
+                                <input type="text" id="signup-username" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="signup-password">Password</label>
+                                <input type="password" id="signup-password" class="form-control" required>
+                            </div>
+                            <button type="submit" class="btn btn--primary" style="width: 100%; margin-bottom: var(--space-12);">Sign Up</button>
+                        </form>
+                        <div style="text-align: center; color: var(--color-text-secondary); margin: var(--space-16) 0;">or</div>
+                        <button class="btn btn--secondary" style="width: 100%;" onclick="showLogin()">Back to Login</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('signup-form').addEventListener('submit', handleSignup);
+        }
+
+        // ==================== DATA LOADING ====================
+        async function loadAllData() {
+            if (!state.currentUser) return;
+            
+            try {
+                const [transactions, categories, budgets] = await Promise.all([
+                    apiCall(`/transactions/${state.currentUser.id}`),
+                    apiCall(`/categories/${state.currentUser.id}`),
+                    apiCall(`/budgets/${state.currentUser.id}`)
+                ]);
+                
+                state.transactions = transactions;
+                state.categories = categories;
+                state.budgets = budgets;
+            } catch (error) {
+                console.error('Error loading data:', error);
+            }
+        }
+
+        // ==================== ANALYTICS ====================
+        async function getAnalytics() {
+            if (!state.currentUser) return null;
+            try {
+                return await apiCall(`/analytics/${state.currentUser.id}`);
+            } catch (error) {
+                return { income: 0, expenses: 0, savings: 0, spending_by_category: {} };
+            }
+        }
+
+        function getBudgetAlerts() {
+            const alerts = [];
+            const now = new Date();
+            const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            
+            state.budgets.forEach(budget => {
+                if (budget.month !== currentMonth) return;
+                
+                const spending = Object.entries(state.transactions)
+                    .filter(([_, t]) => t.type === 'expense' && t.category === budget.category)
+                    .reduce((sum, [_, t]) => sum + t.amount, 0);
+                
+                const percentage = (spending / budget.limit_amount) * 100;
+                
+                if (percentage >= 100) {
+                    alerts.push({
+                        category: budget.category,
+                        status: 'danger',
+                        message: `You have exceeded your ${budget.category} budget by $${(spending - budget.limit_amount).toFixed(2)}`
+                    });
+                } else if (percentage >= 90) {
+                    alerts.push({
+                        category: budget.category,
+                        status: 'warning',
+                        message: `You have spent ${percentage.toFixed(0)}% of your ${budget.category} budget`
+                    });
+                }
+            });
+            
+            return alerts;
+        }
+
+        // ==================== TRANSACTION FUNCTIONS ====================
+        async function addTransaction(data) {
+            await apiCall('/add_transaction', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user_id: state.currentUser.id,
+                    ...data
+                })
+            });
+            await loadAllData();
+        }
+
+        async function updateTransaction(id, data) {
+            await apiCall(`/update_transaction/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            await loadAllData();
+        }
+
+        async function deleteTransaction(id) {
+            await apiCall(`/delete_transaction/${id}`, {
+                method: 'DELETE'
+            });
+            await loadAllData();
+        }
+
+        function openEditTransactionModal(id) {
+            const transaction = state.transactions.find(t => t.id === id);
+            if (!transaction) return;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Edit Transaction</h3>
+                        <button class="close-btn" onclick="closeModal()">&times;</button>
+                    </div>
+                    <form id="edit-transaction-form">
+                        <div class="form-group">
+                            <label class="form-label">Type</label>
+                            <select name="type" class="form-control" required>
+                                <option value="expense" ${transaction.type === 'expense' ? 'selected' : ''}>Expense</option>
+                                <option value="income" ${transaction.type === 'income' ? 'selected' : ''}>Income</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Amount</label>
+                            <input type="number" name="amount" class="form-control" step="0.01" min="0" value="${transaction.amount}" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <input type="text" name="category" class="form-control" value="${transaction.category}" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Date</label>
+                            <input type="date" name="date" class="form-control" value="${transaction.date}" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Description</label>
+                            <input type="text" name="description" class="form-control" value="${transaction.description || ''}">
+                        </div>
+                        <div class="button-group">
+                            <button type="submit" class="btn btn--primary">Update Transaction</button>
+                            <button type="button" class="btn btn--secondary" onclick="closeModal()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            document.getElementById('edit-transaction-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                await updateTransaction(id, {
+                    type: formData.get('type'),
+                    amount: formData.get('amount'),
+                    category: formData.get('category'),
+                    date: formData.get('date'),
+                    description: formData.get('description')
+                });
+                showMessage('Transaction updated successfully', 'success');
+                closeModal();
+                render();
+            });
+        }
+
+        function confirmDeleteTransaction(id) {
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Confirm Delete</h3>
+                        <button class="close-btn" onclick="closeModal()">&times;</button>
+                    </div>
+                    <p>Are you sure you want to delete this transaction?</p>
+                    <div class="button-group" style="margin-top: var(--space-16);">
+                        <button class="btn btn--danger" onclick="deleteTransactionConfirmed(${id})">Delete</button>
+                        <button class="btn btn--secondary" onclick="closeModal()">Cancel</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        async function deleteTransactionConfirmed(id) {
+            await deleteTransaction(id);
+            showMessage('Transaction deleted successfully', 'success');
+            closeModal();
+            render();
+        }
+
+        // ==================== CATEGORY FUNCTIONS ====================
+        async function addCategory(name) {
+            await apiCall('/add_category', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: state.currentUser.id, name })
+            });
+            await loadAllData();
+        }
+
+        async function updateCategory(id, name) {
+            await apiCall(`/edit_category/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name })
+            });
+            await loadAllData();
+        }
+
+        async function deleteCategory(id) {
+            await apiCall(`/delete_category/${id}`, {
+                method: 'DELETE'
+            });
+            await loadAllData();
+        }
+
+        function openAddCategoryModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Add Category</h3>
+                        <button class="close-btn" onclick="closeModal()">&times;</button>
+                    </div>
+                    <form id="add-category-form">
+                        <div class="form-group">
+                            <label class="form-label">Category Name</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <div class="button-group">
+                            <button type="submit" class="btn btn--primary">Add Category</button>
+                            <button type="button" class="btn btn--secondary" onclick="closeModal()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            document.getElementById('add-category-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = e.target.name.value.trim();
+                await addCategory(name);
+                showMessage('Category added successfully', 'success');
+                closeModal();
+                render();
+            });
+        }
+
+        function openEditCategoryModal(id) {
+            const category = state.categories.find(c => c.id === id);
+            if (!category) return;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Edit Category</h3>
+                        <button class="close-btn" onclick="closeModal()">&times;</button>
+                    </div>
+                    <form id="edit-category-form">
+                        <div class="form-group">
+                            <label class="form-label">Category Name</label>
+                            <input type="text" name="name" class="form-control" value="${category.name}" required>
+                        </div>
+                        <div class="button-group">
+                            <button type="submit" class="btn btn--primary">Update Category</button>
+                            <button type="button" class="btn btn--secondary" onclick="closeModal()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            document.getElementById('edit-category-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = e.target.name.value.trim();
+                await updateCategory(id, name);
+                showMessage('Category updated successfully', 'success');
+                closeModal();
+                render();
+            });
+        }
+
+        function confirmDeleteCategory(id) {
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Confirm Delete</h3>
+                        <button class="close-btn" onclick="closeModal()">&times;</button>
+                    </div>
+                    <p>Are you sure you want to delete this category?</p>
+                    <div class="button-group" style="margin-top: var(--space-16);">
+                        <button class="btn btn--danger" onclick="deleteCategoryConfirmed(${id})">Delete</button>
+                        <button class="btn btn--secondary" onclick="closeModal()">Cancel</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        async function deleteCategoryConfirmed(id) {
+            try {
+                await deleteCategory(id);
+                showMessage('Category deleted successfully', 'success');
+                closeModal();
+                render();
+            } catch (error) {
+                showMessage('Cannot delete category with existing transactions', 'error');
+            }
+        }
+
+        // ==================== BUDGET FUNCTIONS ====================
+        async function addBudget(data) {
+            await apiCall('/add_budget', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user_id: state.currentUser.id,
+                    ...data
+                })
+            });
+            await loadAllData();
+        }
+
+        async function updateBudget(id, data) {
+            await apiCall(`/update_budget/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            await loadAllData();
+        }
+
+        async function deleteBudget(id) {
+            await apiCall(`/delete_budget/${id}`, {
+                method: 'DELETE'
+            });
+            await loadAllData();
+        }
+
+        function openSetBudgetModal() {
+            const now = new Date();
+            const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Set Budget</h3>
+                        <button class="close-btn" onclick="closeModal()">&times;</button>
+                    </div>
+                    <form id="set-budget-form">
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <select name="category" class="form-control" required>
+                                ${state.categories.map(c => `<option value="${c.name}">${c.name}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Monthly Limit</label>
+                            <input type="number" name="limit" class="form-control" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Month (YYYY-MM)</label>
+                            <input type="text" name="month" class="form-control" value="${currentMonth}" required>
+                        </div>
+                        <div class="button-group">
+                            <button type="submit" class="btn btn--primary">Set Budget</button>
+                            <button type="button" class="btn btn--secondary" onclick="closeModal()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            document.getElementById('set-budget-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                await addBudget({
+                    category: formData.get('category'),
+                    limit: formData.get('limit'),
+                    month: formData.get('month')
+                });
+                showMessage('Budget set successfully', 'success');
+                closeModal();
+                render();
+            });
+        }
+
+        // ==================== FILTER FUNCTIONS ====================
+        function applyFilters() {
+            let transactions = [...state.transactions];
+            
+            if (state.filters.category) {
+                transactions = transactions.filter(t => t.category === state.filters.category);
+            }
+            
+            if (state.filters.type) {
+                transactions = transactions.filter(t => t.type === state.filters.type);
+            }
+            
+            if (state.filters.dateFrom) {
+                transactions = transactions.filter(t => t.date >= state.filters.dateFrom);
+            }
+            
+            if (state.filters.dateTo) {
+                transactions = transactions.filter(t => t.date <= state.filters.dateTo);
+            }
+            
+            return transactions;
+        }
+
+        function updateFilter(key, value) {
+            state.filters[key] = value;
+            render();
+        }
+
+        function clearFilters() {
+            state.filters = { category: '', type: '', dateFrom: '', dateTo: '' };
+            render();
+        }
+
+        function updateCategoryField(type) {
+            const categoryField = document.getElementById('category-field');
+            if (!categoryField) return;
+            
+            if (type === 'expense') {
+                categoryField.innerHTML = `
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-control" required>
+                        ${state.categories.map(c => `<option value="${c.name}">${c.name}</option>`).join('')}
+                    </select>
+                `;
+            } else {
+                categoryField.innerHTML = `
+                    <label class="form-label">Category</label>
+                    <input type="text" name="category" class="form-control" value="Salary" required>
+                `;
+            }
+        }
+
+        // ==================== UI FUNCTIONS ====================
+        function navigateTo(view) {
+            state.currentView = view;
+            render();
+        }
+
+        function closeModal() {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => modal.remove());
+        }
+
+        function showMessage(message, type) {
+            const messageEl = document.getElementById('auth-message') || document.getElementById('page-message');
+            if (messageEl) {
+                messageEl.innerHTML = `<div class="message message--${type}">${message}</div>`;
+                setTimeout(() => {
+                    messageEl.innerHTML = '';
+                }, 3000);
+            }
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD'
+            }).format(amount);
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        // ==================== CHART FUNCTIONS ====================
+        async function renderChart() {
+            const canvas = document.getElementById('spending-chart');
+            if (!canvas) return;
+
+            const analytics = await getAnalytics();
+            const spending = analytics.spending_by_category || {};
+            const categories = Object.keys(spending);
+            const amounts = Object.values(spending);
+
+            if (categories.length === 0) {
+                canvas.parentElement.innerHTML = '<div class="empty-state">No expense data for this month</div>';
+                return;
+            }
+
+            const colors = ['#1FB8CD', '#FFC185', '#B4413C', '#ECEBD5', '#5D878F', '#DB4545', '#D2BA4C', '#964325', '#944454', '#13343B'];
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(canvas, {
+                type: 'pie',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        data: amounts,
+                        backgroundColor: colors.slice(0, categories.length),
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((value / total) * 100).toFixed(1);
+                                    return `${label}: ${formatCurrency(value)} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ==================== RENDER FUNCTIONS ====================
+        async function renderDashboard() {
+            const analytics = await getAnalytics();
+            const alerts = getBudgetAlerts();
+            
+            return `
+                <div class="page-header">
+                    <h1>Dashboard</h1>
+                </div>
+                
+                <div id="page-message"></div>
+                
+                ${alerts.length > 0 ? `
+                    <div class="alerts-section">
+                        <h3 style="margin-bottom: var(--space-16);">Budget Alerts</h3>
+                        ${alerts.map(alert => `
+                            <div class="alert alert--${alert.status === 'danger' ? 'error' : 'warning'}">
+                                <strong>${alert.status === 'danger' ? 'ALERT' : 'WARNING'}:</strong> ${alert.message}
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : ''}
+                
+                <div class="stats-grid">
+                    <div class="card stat-card">
+                        <div class="stat-card__label">Total Income</div>
+                        <div class="stat-card__value positive">${formatCurrency(analytics.income)}</div>
+                        <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">This month</div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-card__label">Total Expenses</div>
+                        <div class="stat-card__value negative">${formatCurrency(analytics.expenses)}</div>
+                        <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">This month</div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-card__label">Net Savings</div>
+                        <div class="stat-card__value ${analytics.savings >= 0 ? 'positive' : 'negative'}">${formatCurrency(analytics.savings)}</div>
+                        <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">This month</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card__body">
+                        <h3 style="margin-bottom: var(--space-16);">Spending by Category</h3>
+                        <div class="chart-container">
+                            <canvas id="spending-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAddTransaction() {
+            const today = new Date().toISOString().split('T')[0];
+            
+            return `
+                <div class="page-header">
+                    <h1>Add Transaction</h1>
+                </div>
+                
+                <div id="page-message"></div>
+                
+                <div class="card" style="max-width: 600px;">
+                    <div class="card__body">
+                        <form id="transaction-form">
+                            <div class="form-group">
+                                <label class="form-label">Type</label>
+                                <select name="type" class="form-control" required onchange="updateCategoryField(this.value)">
+                                    <option value="expense">Expense</option>
+                                    <option value="income">Income</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Amount</label>
+                                <input type="number" name="amount" class="form-control" step="0.01" min="0" required>
+                            </div>
+                            <div class="form-group" id="category-field">
+                                <label class="form-label">Category</label>
+                                <select name="category" class="form-control" required>
+                                    ${state.categories.map(c => `<option value="${c.name}">${c.name}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Date</label>
+                                <input type="date" name="date" class="form-control" value="${today}" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Description (optional)</label>
+                                <input type="text" name="description" class="form-control">
+                            </div>
+                            <button type="submit" class="btn btn--primary">Add Transaction</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTransactions() {
+            const transactions = applyFilters().sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            return `
+                <div class="page-header">
+                    <h1>Transactions</h1>
+                </div>
+                
+                <div id="page-message"></div>
+                
+                <div class="filters-section">
+                    <h4 style="margin-bottom: var(--space-16);">Filters</h4>
+                    <div class="filters-grid">
+                        <div class="form-group" style="margin: 0;">
+                            <label class="form-label">Type</label>
+                            <select class="form-control" value="${state.filters.type}" onchange="updateFilter('type', this.value)">
+                                <option value="">All</option>
+                                <option value="income" ${state.filters.type === 'income' ? 'selected' : ''}>Income</option>
+                                <option value="expense" ${state.filters.type === 'expense' ? 'selected' : ''}>Expense</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label class="form-label">Category</label>
+                            <select class="form-control" value="${state.filters.category}" onchange="updateFilter('category', this.value)">
+                                <option value="">All</option>
+                                ${state.categories.map(c => `<option value="${c.name}" ${state.filters.category === c.name ? 'selected' : ''}>${c.name}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label class="form-label">From Date</label>
+                            <input type="date" class="form-control" value="${state.filters.dateFrom}" onchange="updateFilter('dateFrom', this.value)">
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label class="form-label">To Date</label>
+                            <input type="date" class="form-control" value="${state.filters.dateTo}" onchange="updateFilter('dateTo', this.value)">
+                        </div>
+                    </div>
+                    <button class="btn btn--secondary btn--sm" onclick="clearFilters()" style="margin-top: var(--space-12);">Clear Filters</button>
+                </div>
+                
+                <div class="card">
+                    <div class="card__body" style="padding: 0;">
+                        ${transactions.length > 0 ? `
+                            <table class="transactions-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Type</th>
+                                        <th>Category</th>
+                                        <th>Description</th>
+                                        <th>Amount</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${transactions.map(t => `
+                                        <tr>
+                                            <td>${formatDate(t.date)}</td>
+                                            <td>
+                                                <div class="transaction-type">
+                                                    <span class="type-badge ${t.type}"></span>
+                                                    ${t.type.charAt(0).toUpperCase() + t.type.slice(1)}
+                                                </div>
+                                            </td>
+                                            <td>${t.category}</td>
+                                            <td>${t.description || '-'}</td>
+                                            <td style="font-weight: var(--font-weight-medium); color: ${t.type === 'income' ? 'var(--color-success)' : 'var(--color-error)'}">
+                                                ${t.type === 'income' ? '+' : '-'}${formatCurrency(t.amount)}
+                                            </td>
+                                            <td>
+                                                <div class="action-buttons">
+                                                    <button class="icon-btn" onclick="openEditTransactionModal(${t.id})" title="Edit">
+                                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                                        </svg>
+                                                    </button>
+                                                    <button class="icon-btn" onclick="confirmDeleteTransaction(${t.id})" title="Delete">
+                                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <polyline points="3 6 5 6 21 6"></polyline>
+                                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                        </svg>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        ` : '<div class="empty-state">No transactions found</div>'}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCategories() {
+            return `
+                <div class="page-header">
+                    <h1>Categories</h1>
+                    <button class="btn btn--primary" onclick="openAddCategoryModal()">Add Category</button>
+                </div>
+                
+                <div id="page-message"></div>
+                
+                <div class="categories-grid">
+                    ${state.categories.map(c => `
+                        <div class="category-item">
+                            <span class="category-name">${c.name}</span>
+                            <div class="action-buttons">
+                                <button class="icon-btn" onclick="openEditCategoryModal(${c.id})" title="Edit">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                    </svg>
+                                </button>
+                                <button class="icon-btn" onclick="confirmDeleteCategory(${c.id})" title="Delete">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderBudgets() {
+            const now = new Date();
+            const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const currentBudgets = state.budgets.filter(b => b.month === currentMonth);
+            
+            return `
+                <div class="page-header">
+                    <h1>Budgets</h1>
+                    <button class="btn btn--primary" onclick="openSetBudgetModal()">Set Budget</button>
+                </div>
+                
+                <div id="page-message"></div>
+                
+                <div class="budgets-grid">
+                    ${currentBudgets.map(b => {
+                        const spending = state.transactions
+                            .filter(t => t.type === 'expense' && t.category === b.category)
+                            .reduce((sum, t) => sum + t.amount, 0);
+                        const percentage = (spending / b.limit_amount) * 100;
+                        const remaining = b.limit_amount - spending;
+                        const status = percentage >= 100 ? 'danger' : percentage >= 90 ? 'warning' : 'ok';
+                        
+                        return `
+                            <div class="budget-item">
+                                <div class="budget-header">
+                                    <h4>${b.category}</h4>
+                                    <span style="font-weight: var(--font-weight-medium);">${formatCurrency(b.limit_amount)}</span>
+                                </div>
+                                <div class="budget-progress">
+                                    <div class="budget-progress-bar ${status}" style="width: ${Math.min(percentage, 100)}%"></div>
+                                </div>
+                                <div class="budget-details">
+                                    <span>Spent: ${formatCurrency(spending)}</span>
+                                    <span>Remaining: ${formatCurrency(remaining)}</span>
+                                </div>
+                                ${status !== 'ok' ? `
+                                    <div style="margin-top: var(--space-8);">
+                                        <span class="status status--${status === 'danger' ? 'error' : 'warning'}">
+                                            ${status === 'danger' ? 'ALERT: Budget Exceeded' : 'WARNING: Near Budget Limit'}
+                                        </span>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+                
+                ${currentBudgets.length === 0 ? '<div class="empty-state">No budgets set for this month</div>' : ''}
+            `;
+        }
+
+        async function render() {
+            const app = document.getElementById('app');
+            
+            if (!state.currentUser) {
+                app.innerHTML = '<div class="auth-container"></div>';
+                showLogin();
+                return;
+            }
+            
+            let content = '';
+            
+            switch (state.currentView) {
+                case 'dashboard':
+                    content = await renderDashboard();
+                    break;
+                case 'add-transaction':
+                    content = renderAddTransaction();
+                    break;
+                case 'transactions':
+                    content = renderTransactions();
+                    break;
+                case 'categories':
+                    content = renderCategories();
+                    break;
+                case 'budgets':
+                    content = renderBudgets();
+                    break;
+            }
+            
+            app.innerHTML = `
+                <div class="app-layout">
+                    <nav class="sidebar">
+                        <div class="sidebar-header">
+                            <div class="logo">Minty</div>
+                            <p style="font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-top: var(--space-4);">Welcome, ${state.currentUser.username}!</p>
+                        </div>
+                        <ul class="nav-menu">
+                            <li class="nav-item">
+                                <a class="nav-link ${state.currentView === 'dashboard' ? 'active' : ''}" onclick="navigateTo('dashboard')">
+                                    Dashboard
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link ${state.currentView === 'add-transaction' ? 'active' : ''}" onclick="navigateTo('add-transaction')">
+                                    Add Transaction
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link ${state.currentView === 'transactions' ? 'active' : ''}" onclick="navigateTo('transactions')">
+                                    Transactions
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link ${state.currentView === 'categories' ? 'active' : ''}" onclick="navigateTo('categories')">
+                                    Categories
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link ${state.currentView === 'budgets' ? 'active' : ''}" onclick="navigateTo('budgets')">
+                                    Budgets
+                                </a>
+                            </li>
+                            <li class="nav-item" style="margin-top: var(--space-24);">
+                                <a class="nav-link" onclick="handleLogout()">
+                                    Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                    <main class="main-content">
+                        ${content}
+                    </main>
+                </div>
+            `;
+            
+            // Attach form handlers
+            const transactionForm = document.getElementById('transaction-form');
+            if (transactionForm) {
+                transactionForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const formData = new FormData(e.target);
+                    await addTransaction({
+                        type: formData.get('type'),
+                        amount: formData.get('amount'),
+                        category: formData.get('category'),
+                        date: formData.get('date'),
+                        description: formData.get('description')
+                    });
+                    showMessage('Transaction added successfully', 'success');
+                    navigateTo('transactions');
+                });
+            }
+            
+            // Render chart if on dashboard
+            if (state.currentView === 'dashboard') {
+                setTimeout(renderChart, 0);
+            }
+        }
+
+        // ==================== START APP ====================
+        render();
+    </script>
+</body>
+</html>
